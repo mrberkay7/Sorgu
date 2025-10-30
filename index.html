@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERKAY VİP SORGULAMA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Işıklı Başlık */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff0000, #ff8000, #ffff00, #00ff00, #0080ff, #0000ff, #8000ff);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(255,255,255,0.5);
+        }
+
+        @keyframes rainbow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Login Ekranı */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+
+        .login-box {
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            margin-bottom: 30px;
+            color: #00ff88;
+            font-size: 1.8rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .password-input::placeholder {
+            color: #ccc;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            color: #000;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .error-message {
+            color: #ff4444;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Ana Arayüz */
+        .main-interface {
+            display: none;
+        }
+
+        .admin-panel {
+            background: rgba(255,0,0,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #ff0000;
+        }
+
+        .admin-panel h3 {
+            color: #ff0000;
+            margin-bottom: 15px;
+        }
+
+        .user-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .sorgu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .sorgu-karti {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s;
+        }
+
+        .sorgu-karti:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+        }
+
+        .sorgu-karti h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .input-group input::placeholder {
+            color: #ccc;
+        }
+
+        .sorgu-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .sorgu-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .sonuc-alani {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            border: 1px solid #00ff88;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,255,136,0.1);
+            border-radius: 10px;
+            border: 1px solid #00ff88;
+        }
+
+        .user-info.admin {
+            background: rgba(255,0,0,0.1);
+            border-color: #ff0000;
+        }
+
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .admin-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #ff4444, #ff8800);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Işıklı Başlık -->
+        <div class="header">
+            <div class="title">BERKAY VİP SORGULAMA</div>
+        </div>
+
+        <!-- Giriş Ekranı -->
+        <div class="login-screen" id="loginScreen">
+            <div class="login-box">
+                <h2>🔐 SİSTEM GİRİŞİ</h2>
+                <input type="password" class="password-input" id="passwordInput" placeholder="Şifreyi girin..." onkeypress="if(event.key=='Enter') checkPassword()">
+                <button class="login-btn" onclick="checkPassword()">GİRİŞ YAP</button>
+                <div class="error-message" id="errorMessage">❌ Geçersiz şifre!</div>
+            </div>
+        </div>
+
+        <!-- Ana Arayüz -->
+        <div class="main-interface" id="mainInterface">
+            <!-- Kullanıcı Bilgisi -->
+            <div class="user-info" id="userInfo">
+                <h3>🟢 SİSTEM AKTİF</h3>
+                <p id="userStatus"></p>
+            </div>
+
+            <!-- Admin Panel -->
+            <div class="admin-panel" id="adminPanel" style="display: none;">
+                <h3>👑 YÖNETİCİ PANELİ</h3>
+                <div class="user-stats">
+                    <div class="stat-box">
+                        <h4>Toplam Kullanıcı</h4>
+                        <p id="totalUsers">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Aktif Kullanıcı</h4>
+                        <p id="activeUsers">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Toplam Sorgu</h4>
+                        <p id="totalQueries">0</p>
+                    </div>
+                </div>
+                <div class="admin-controls">
+                    <button class="admin-btn" onclick="showUserList()">Kullanıcı Listesi</button>
+                    <button class="admin-btn" onclick="resetAllUsers()">Tümünü Sıfırla</button>
+                    <button class="admin-btn" onclick="addNewUser()">Yeni Kullanıcı Ekle</button>
+                </div>
+            </div>
+
+            <!-- Sorgu Kartları -->
+            <div class="sorgu-grid">
+                <!-- TC Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>🔍 TC SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="tcInput" placeholder="TC Kimlik No (11 haneli)" onkeypress="if(event.key=='Enter') tcSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="tcSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="tcSonuc"></div>
+                </div>
+
+                <!-- Ad Soyad Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>👤 AD SOYAD SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="adInput" placeholder="Ad" onkeypress="if(event.key=='Enter') adSoyadSorgula()">
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="soyadInput" placeholder="Soyad" onkeypress="if(event.key=='Enter') adSoyadSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="adSoyadSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="adSoyadSonuc"></div>
+                </div>
+
+                <!-- GSM Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>📞 GSM SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="gsmInput" placeholder="Telefon Numarası" onkeypress="if(event.key=='Enter') gsmSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="gsmSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="gsmSonuc"></div>
+                </div>
+
+                <!-- Aile Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>👨‍👩‍👧‍👦 AİLE SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="aileTcInput" placeholder="TC Kimlik No" onkeypress="if(event.key=='Enter') aileSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="aileSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="aileSonuc"></div>
+                </div>
+
+                <!-- Adres Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>🏠 ADRES SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="adresTcInput" placeholder="TC Kimlik No" onkeypress="if(event.key=='Enter') adresSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="adresSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="adresSonuc"></div>
+                </div>
+
+                <!-- Instagram Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>📸 İNSTAGRAM SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="instaInput" placeholder="Kullanıcı Adı" onkeypress="if(event.key=='Enter') instaSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="instaSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="instaSonuc"></div>
+                </div>
+
+                <!-- TC Pro Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>🔍 TC PRO SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="tcProInput" placeholder="TC Kimlik No" onkeypress="if(event.key=='Enter') tcProSorgula()">
+                    </div>
+                    <button class="sorgu-btn" onclick="tcProSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="tcProSonuc"></div>
+                </div>
+
+                <!-- Ad Soyad Pro Sorgu -->
+                <div class="sorgu-karti">
+                    <h3>👤 AD SOYAD PRO SORGULAMA</h3>
+                    <div class="input-group">
+                        <input type="text" id="adProInput" placeholder="Ad">
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="soyadProInput" placeholder="Soyad">
+                    </div>
+                    <button class="sorgu-btn" onclick="adSoyadProSorgula()">SORGULA</button>
+                    <div class="sonuc-alani" id="adSoyadProSonuc"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SABİT ŞİFRELER - Sadece sen bileceksin ve istediğin kişilere vereceksin
+        const VALID_PASSWORDS = {
+            "berkay66": { name: "ADMIN", isAdmin: true }, // Senin şifren
+            "vip123": { name: "VIP Üye 1", isAdmin: false }, // Vereceğin şifreler
+            "premium456": { name: "Premium Üye", isAdmin: false },
+            // Buraya istediğin kadar şifre ekleyebilirsin
+            // "sifre": { name: "Kullanıcı Adı", isAdmin: false }
+        };
+
+        const API_BASE = "https://hanedansystem.alwaysdata.net/hanesiz/";
+        let currentUser = null;
+        let userDatabase = JSON.parse(localStorage.getItem('vipUserDatabase')) || {};
+
+        // Şifre kontrolü
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            if (VALID_PASSWORDS[password]) {
+                errorMessage.style.display = 'none';
+                const userInfo = VALID_PASSWORDS[password];
+                
+                if (userInfo.isAdmin) {
+                    // Admin girişi
+                    currentUser = {
+                        id: 'admin',
+                        name: userInfo.name,
+                        isAdmin: true,
+                        startDate: new Date().toISOString(),
+                        endDate: null // Süre sınırı yok
+                    };
+                } else {
+                    // Normal kullanıcı girişi
+                    const userId = btoa(password).substr(0, 16);
+                    
+                    if (userDatabase[userId]) {
+                        const user = userDatabase[userId];
+                        const endDate = new Date(user.endDate);
+                        const now = new Date();
+                        
+                        if (now > endDate) {
+                            alert('🔴 SİSTEM KAPATILDI\n⏰ 1 haftalık süreniz doldu!');
+                            return;
+                        }
+                        
+                        currentUser = user;
+                    } else {
+                        // Yeni kullanıcı kaydı
+                        const startDate = new Date();
+                        const endDate = new Date(startDate.getTime() + (7 * 24 * 60 * 60 * 1000)); // 1 hafta
+                        
+                        currentUser = {
+                            id: userId,
+                            name: userInfo.name,
+                            isAdmin: false,
+                            startDate: startDate.toISOString(),
+                            endDate: endDate.toISOString(),
+                            queryCount: 0
+                        };
+                        
+                        userDatabase[userId] = currentUser;
+                        localStorage.setItem('vipUserDatabase', JSON.stringify(userDatabase));
+                        
+                        alert('🎉 SİSTEM AÇILDI\n🟢 1 haftalık premium erişim aktif!');
+                    }
+                }
+                
+                showMainInterface();
+            } else {
+                errorMessage.style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        // Ana arayüzü göster
+        function showMainInterface() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainInterface').style.display = 'block';
+            
+            const userInfo = document.getElementById('userInfo');
+            const statusText = document.getElementById('userStatus');
+            
+            if (currentUser.isAdmin) {
+                userInfo.className = 'user-info admin';
+                statusText.innerHTML = `👑 <strong>${currentUser.name}</strong> - Sınırsız Yönetici Erişimi`;
+                document.getElementById('adminPanel').style.display = 'block';
+                updateAdminStats();
+            } else {
+                const endDate = new Date(currentUser.endDate);
+                const daysLeft = Math.ceil((endDate - new Date()) / (1000 * 60 * 60 * 24));
+                statusText.innerHTML = `✅ <strong>${currentUser.name}</strong> - ${daysLeft} gün premium erişim kaldı`;
+            }
+        }
+
+        // Admin istatistikleri
+        function updateAdminStats() {
+            let totalUsers = 0;
+            let activeUsers = 0;
+            let totalQueries = 0;
+            
+            for (const userId in userDatabase) {
+                totalUsers++;
+                const user = userDatabase[userId];
+                if (new Date() < new Date(user.endDate)) {
+                    activeUsers++;
+                }
+                totalQueries += user.queryCount || 0;
+            }
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('activeUsers').textContent = activeUsers;
+            document.getElementById('totalQueries').textContent = totalQueries;
+        }
+
+        // API Sorgu Fonksiyonları
+        async function makeAPICall(endpoint, params) {
+            if (!currentUser) return;
+            
+            // Sorgu sayacı (admin hariç)
+            if (!currentUser.isAdmin) {
+                currentUser.queryCount = (currentUser.queryCount || 0) + 1;
+                userDatabase[currentUser.id] = currentUser;
+                localStorage.setItem('vipUserDatabase', JSON.stringify(userDatabase));
+            }
+            
+            try {
+                const url = API_BASE + endpoint + '?' + new URLSearchParams(params);
+                const response = await fetch(url);
+                const result = await response.text();
+                return result;
+            } catch (error) {
+                return '❌ API bağlantı hatası: ' + error.message;
+            }
+        }
+
+        // Sorgu fonksiyonları
+        async function tcSorgula() {
+            const tc = document.getElementById('tcInput').value;
+            if (!tc) return alert('TC numarası girin!');
+            const result = await makeAPICall('tc.php', {tc: tc});
+            document.getElementById('tcSonuc').textContent = result;
+        }
+
+        async function tcProSorgula() {
+            const tc = document.getElementById('tcProInput').value;
+            if (!tc) return alert('TC numarası girin!');
+            const result = await makeAPICall('tcpro.php', {tc: tc});
+            document.getElementById('tcProSonuc').textContent = result;
+        }
+
+        async function adSoyadSorgula() {
+            const ad = document.getElementById('adInput').value;
+            const soyad = document.getElementById('soyadInput').value;
+            if (!ad || !soyad) return alert('Ad ve soyad girin!');
+            const result = await makeAPICall('adsoyad.php', {ad: ad, soyad: soyad});
+            document.getElementById('adSoyadSonuc').textContent = result;
+        }
+
+        async function adSoyadProSorgula() {
+            const ad = document.getElementById('adProInput').value;
+            const soyad = document.getElementById('soyadProInput').value;
+            if (!ad || !soyad) return alert('Ad ve soyad girin!');
+            const result = await makeAPICall('adsoyadpro.php', {ad: ad, soyad: soyad});
+            document.getElementById('adSoyadProSonuc').textContent = result;
+        }
+
+        async function gsmSorgula() {
+            const gsm = document.getElementById('gsmInput').value;
+            if (!gsm) return alert('Telefon numarası girin!');
+            const result = await makeAPICall('gsmtc.php', {gsm: gsm});
+            document.getElementById('gsmSonuc').textContent = result;
+        }
+
+        async function aileSorgula() {
+            const tc = document.getElementById('aileTcInput').value;
+            if (!tc) return alert('TC numarası girin!');
+            const result = await makeAPICall('aile.php', {tc: tc});
+            document.getElementById('aileSonuc').textContent = result;
+        }
+
+        async function adresSorgula() {
+            const tc = document.getElementById('adresTcInput').value;
+            if (!tc) return alert('TC numarası girin!');
+            const result = await makeAPICall('adres.php', {tc: tc});
+            document.getElementById('adresSonuc').textContent = result;
+        }
+
+        async function instaSorgula() {
+            const usr = document.getElementById('instaInput').value;
+            if (!usr) return alert('Kullanıcı adı girin!');
+            const result = await makeAPICall('insta.php', {usr: usr});
+            document.getElementById('instaSonuc').textContent = result;
+        }
+
+        // Admin fonksiyonları
+        function showUserList() {
+            let userList = "📊 KULLANICI LİSTESİ\n\n";
+            
+            for (const userId in userDatabase) {
+                const user = userDatabase[userId];
+                const endDate = new Date(user.endDate);
+                const daysLeft = Math.ceil((endDate - new Date()) / (1000 * 60 * 60 * 24));
+                const status = daysLeft > 0 ? `✅ ${daysLeft}gün` : '❌ Süre Doldu';
+                userList += `${user.name} | ${status} | Sorgu: ${user.queryCount || 0}\n`;
+            }
+            
+            alert(userList || "Henüz kullanıcı yok.");
+        }
+
+        function resetAllUsers() {
+            if (confirm('Tüm kullanıcı verilerini sıfırlamak istediğinize emin misiniz?')) {
+                userDatabase = {};
+                localStorage.setItem('vipUserDatabase', JSON.stringify(userDatabase));
+                updateAdminStats();
+                alert('✅ Tüm kullanıcı verileri sıfırlandı!');
+            }
+        }
+
+        function addNewUser() {
+            const password = prompt('Yeni kullanıcı için şifre belirleyin:');
+            const name = prompt('Kullanıcı adı:');
+            
+            if (password && name) {
+                VALID_PASSWORDS[password] = { name: name, isAdmin: false };
+                alert(`✅ Yeni kullanıcı eklendi!\nŞifre: ${password}\nAd: ${name}`);
+            }
+        }
+
+        // Enter tuşu desteği
+        document.getElementById('passwordInput').focus();
+    </script>
+</body>
+</html>
